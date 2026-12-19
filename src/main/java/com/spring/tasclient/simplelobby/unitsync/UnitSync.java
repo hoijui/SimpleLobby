@@ -10,8 +10,8 @@ import java.util.HashMap;
 
 import javax.imageio.ImageIO;
 
-import unitsync.MapInfo;
-import unitsync.UnitsyncLibrary;
+import com.springrts.unitsync.MapInfo;
+import com.springrts.unitsync.UnitsyncLibrary;
 
 /**
  * The unitsync lib is compiled with:

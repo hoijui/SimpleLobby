@@ -1,6 +1,6 @@
 package com.spring.tasclient.simplelobby.unitsync;
 
-import unitsync.MapInfo;
+import com.springrts.unitsync.MapInfo;
 
 public class LobbyMapInfo {
 	public String mDescription;
@@ -17,7 +17,7 @@ public class LobbyMapInfo {
 	public String mAuthor;
 	
 	public  LobbyMapInfo(MapInfo mapinfo) {
-		mDescription = new String(mapinfo.description);
+		mDescription = mapinfo.description;
 		mTidalStrength = mapinfo.tidalStrength;
 		mGravity = mapinfo.gravity;
 		mMaxMetal = mapinfo.maxMetal;
