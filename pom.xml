@@ -1,0 +1,384 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>com.springrts</groupId>
+	<artifactId>simple-lobby</artifactId>
+	<packaging>jar</packaging>
+	<version>0.1</version>
+	<name>SimpleLobby</name>
+	<description>A Spring RTS Lobby Client</description>
+	<url>http://springrts.com</url>
+	<inceptionYear>2005</inceptionYear>
+
+	<issueManagement>
+		<system>Mantis</system>
+		<url>http://springrts.com/mantis/</url>
+	</issueManagement>
+
+	<build>
+		<defaultGoal>package</defaultGoal>
+
+		<plugins>
+			<!--
+				Set source compatibility to 1.5, so Annotations are supported.
+			-->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<source>1.5</source>
+					<target>1.5</target>
+				</configuration>
+			</plugin>
+
+			<!--
+				Modifies the jars manifest file,
+				eg. adds the Main-Class attribute
+			-->
+			<!--<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<archive>
+						<manifest>
+							<addClasspath>true</addClasspath>
+							<classpathPrefix>dependency</classpathPrefix>
+							<packageName>com.springrts.tasserver</packageName>
+							<mainClass>com.springrts.tasserver.TASServer</mainClass>
+						</manifest>
+					</archive>
+				</configuration>
+			</plugin>-->
+
+			<!--<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>-->
+					<!--
+						This copies the dependencies to the target/dependency dir
+						during the package phase.
+					-->
+					<!--<execution>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>copy-dependencies</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.directory}/dependency</outputDirectory>
+							<excludeArtifactIds>commons-logging,log4j,persistence-api</excludeArtifactIds>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>-->
+
+			<!--
+				This includes the dependencies in the generated jar
+				during the package phase
+			-->
+			<!--<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-shade-plugin</artifactId>
+				<version>1.2.1</version>
+				<executions>
+					<execution>
+						<phase>package</phase>
+						<goals>
+							<goal>shade</goal>
+						</goals>
+						<configuration>
+							<artifactSet>-->
+								<!--
+									Include only the ones that are always needed,
+									like logging. Additional ones, like those required
+									for DB access for example, which is not used
+									in LAN mode, have to be added to the classpath
+									when executing the server.
+								-->
+								<!--<includes>
+									<include>commons-logging:commons-logging</include>
+									<include>log4j:log4j</include>
+									<include>javax.persistence:persistence-api</include>
+								</includes>
+							</artifactSet>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>-->
+
+			<plugin>
+				<groupId>org.apache.felix</groupId>
+				<artifactId>maven-bundle-plugin</artifactId>
+				<version>1.4.0</version>
+				<extensions>true</extensions>
+				<configuration>
+					<instructions>
+						<_donotcopy>(CVS|.svn|.git|config.properties)</_donotcopy>
+						<Main-Class>com.springrts.tasserver.TASServer</Main-Class>
+						<Import-Package>org.osgi.framework,*,javax.servlet</Import-Package>
+						<Export-Package>com.springrts.tasserver,com.springrts.tasserver.commands</Export-Package>
+						<Embed-Dependency>*</Embed-Dependency>
+						<Private-Package>com.springrts.tasserver.commands.impl.*</Private-Package>
+						<!--<Import-Package>!android.*,!dalvik.*,org.osgi.framework,org.osgi.service.packageadmin,org.osgi.service.url,org.osgi.service.startlevel,org.osgi.util.tracker,*</Import-Package>
+						<Export-Package>org.apache.felix.example.servicebased.host.service.*</Export-Package>
+						<Private-Package>org.apache.felix.example.servicebased.host.*</Private-Package>
+						<Embed-Dependency>*;artifactId=org.apache.felix.main;inline=true</Embed-Dependency>-->
+						<Bundle-Activator>com.springrts.tasserver.TASServer</Bundle-Activator>
+						<Bundle-Vendor>Spring RTS community</Bundle-Vendor>
+					</instructions>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>com.jnaerator</groupId>
+				<artifactId>maven-jnaerator-plugin</artifactId>
+				<version>0.9.4</version>
+				<executions>
+					<execution>
+						<!--
+							To run this step alone:
+							mvn com.jnaerator:maven-jnaerator-plugin:jnaerate
+						-->
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>jnaerate</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+				<version>1.0</version>
+				<executions>
+					<execution>
+						<id>add-source</id>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>add-source</goal>
+						</goals>
+						<configuration>
+							<sources>
+								<source>target/generated-sources/java</source>
+							</sources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+		</plugins>
+
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<resource>
+				<directory>.</directory>
+				<targetPath>META-INF</targetPath>
+				<includes>
+					<include>LICENSE*</include>
+					<include>NOTICE*</include>
+				</includes>
+			</resource>
+		</resources>
+	</build>
+
+	<scm>
+		<connection>scm:git:git://github.com/spring/TASServer.git</connection>
+		<url>http://github.com/spring/TASServer</url>
+		<developerConnection>scm:git:ssh://git@github.com:spring/TASServer.git</developerConnection>
+	</scm>
+
+	<dependencies>
+		<!--
+			For finding Maven dependencies, go to:
+			http://www.mvnrepository.com/search.html
+		-->
+
+
+
+
+		<dependency>
+			<groupId>commons-codec</groupId>
+			<artifactId>commons-codec</artifactId>
+			<version>1.4</version>
+		</dependency>
+
+
+
+
+
+		<!-- Logging -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>1.6.1</version>
+		</dependency>
+
+		<!--<dependency>
+			<groupId>org.ops4j.pax.logging</groupId>
+			<artifactId>pax-logging-service</artifactId>
+			<version>1.5.2</version>
+		</dependency>
+		<dependency>
+			<groupId>org.ops4j.pax.logging</groupId>
+			<artifactId>pax-logging-api</artifactId>
+			<version>1.5.2</version>
+		</dependency>-->
+
+		<dependency>
+			<groupId>commons-logging</groupId>
+			<artifactId>commons-logging</artifactId>
+			<version>1.1.1</version>
+			<scope>compile</scope>
+		</dependency>
+		<!--<dependency>
+			<groupId>log4j</groupId>
+			<artifactId>log4j</artifactId>
+			<version>1.2.15</version>
+			<scope>runtime</scope>
+			<optional>true</optional>-->
+			<!--
+				Exclude these as they are not needed
+				except for special scenarios,
+				and because Maven can not auto-fetch them,
+				due to copyright restrictions.
+			-->
+			<!--<exclusions>
+				<exclusion>
+					<groupId>javax.mail</groupId>
+					<artifactId>mail</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>com.sun.jdmk</groupId>
+					<artifactId>jmxtools</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>com.sun.jmx</groupId>
+					<artifactId>jmxri</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>javax.jms</groupId>
+					<artifactId>jms</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>-->
+		<!-- Used for password encoding (JDK implementation independent) -->
+		<dependency>
+			<groupId>net.iharder</groupId>
+			<artifactId>base64</artifactId>
+			<version>2.3.8</version>
+			<scope>compile</scope>
+		</dependency>
+
+
+		<dependency>
+			<groupId>org.osgi</groupId>
+			<artifactId>org.osgi.core</artifactId>
+			<version>4.2.0</version>
+			<scope>compile</scope>
+		</dependency>
+
+		<!--<dependency>
+			<groupId>org.apache.felix</groupId>
+			<artifactId>org.apache.felix.bundlerepository</artifactId>
+			<version>1.6.4</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.felix</groupId>
+			<artifactId>org.apache.felix.framework</artifactId>
+			<version>3.0.1</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.felix</groupId>
+			<artifactId>org.apache.felix.main</artifactId>
+			<version>3.0.1</version>
+			<scope>compile</scope>
+		</dependency>-->
+
+		<!--<dependency>
+			<groupId>org.apache.felix</groupId>
+			<artifactId>org.apache.felix.ipojo</artifactId>
+			<version>1.2.0</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.felix</groupId>
+			<artifactId>org.apache.felix.ipojo.annotations</artifactId>
+			<version>1.2.0</version>
+			<scope>compile</scope>
+		</dependency>-->
+
+
+		<dependency>
+			<groupId>commons-pool</groupId>
+			<artifactId>commons-pool</artifactId>
+			<version>1.5.2</version>
+			<scope>compile</scope>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>commons-dbcp</groupId>
+			<artifactId>commons-dbcp</artifactId>
+			<version>1.2.2</version>
+			<scope>compile</scope>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>javax.persistence</groupId>
+			<artifactId>persistence-api</artifactId>
+			<version>1.0</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>javax.transaction</groupId>
+			<artifactId>jta</artifactId>
+			<version>1.0.1B</version>
+			<scope>compile</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>com.jnaerator</groupId>
+			<artifactId>jnaerator-runtime</artifactId>
+			<version>0.9.4</version>
+			<scope>compile</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+			<version>4.7</version>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<repositories>
+		<repository>
+			<!-- For javax.transaction.jta -->
+			<id>maven2-repository.dev.java.net</id>
+			<name>Java.net Repository for Maven</name>
+			<url>http://download.java.net/maven/2/</url>
+			<layout>default</layout>
+		</repository>
+		<repository>
+			<!-- JNA -->
+			<id>nativelibs4java-repo</id>
+			<name>NativeLibs4Java Maven Repository</name>
+			<url>http://nativelibs4java.sourceforge.net/maven</url>
+		</repository>
+	</repositories>
+
+	<pluginRepositories>
+		<pluginRepository>
+			<!-- JNA -->
+			<id>nativelibs4java-pluginRepo</id>
+			<url>http://nativelibs4java.sourceforge.net/maven</url>
+		</pluginRepository>
+	</pluginRepositories>
+
+</project>
+

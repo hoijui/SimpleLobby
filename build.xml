@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+
+<project name="JNAerator" basedir="" default="generateUnitsyncWrapper">
+
+	<target name="generateUnitsyncWrapper">
+
+		<property name="header.path" location="./unitsync_api.h"/>
+		<property name="jnaerator.path" location="./jnaerator-0.9.3.jar"/>
+		<property name="output.path" location="./unitsync.jar"/>
+		<!--<property name="rts.path" location="../../rts"/>-->
+
+		<java jar="${jnaerator.path}" fork="true">
+			<!--<arg value="-nocpp"/>-->
+			<!--<arg value="-noLibBundle"/>-->
+			<!--<arg value="-direct"/>-->
+			<!--<arg value="-noPrimitiveArrays"/>-->
+			<!--<arg value="-preferJavac"/>-->
+
+			<!--<arg value="-I${rts.path}"/>-->
+			<!--<arg value="-F./unitsync.h"/>-->
+			<!--<arg value="-DEXPORT(bla)=bla"/>-->
+			<arg value="-jar"/><arg value="${output.path}"/>
+			<arg value="-package"/><arg value="com.spring.tasclient"/>
+
+			<arg value="-library"/><arg value="unitsync"/>
+			<arg value="${header.path}"/>
+		</java>
+	</target>
+
+</project>

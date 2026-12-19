@@ -1,0 +1,13 @@
+-scanSymbols
+-nocpp
+-noLibBundle
+-direct
+-preferJavac
+
+-library unitsync
+-package com.springrts.unitsync
+
+-I src/main/native
+
+src/main/native/unitsync.h
+src/main/native/unitsync_api.h
